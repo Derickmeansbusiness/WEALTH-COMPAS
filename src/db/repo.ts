@@ -91,7 +91,7 @@ export async function saveTransaction(input: TransactionInput, db = defaultDb): 
 }
 export async function deleteTransaction(id: ID, db = defaultDb): Promise<void> {
   const tx = await db.transactions.get(id);
-  await db.transaction('rw', [db.transactions, db.goalContributions, db.syncQueue, db.syncMeta], async () => {
+  await db.transaction('rw', [db.transactions, db.goalContributions, db.attachments, db.syncQueue, db.syncMeta], async () => {
     await remove('transactions', id, db);
     // keep goal contributions consistent with their linked transfer
     const linked = await db.goalContributions.where('transactionId').equals(id).toArray();

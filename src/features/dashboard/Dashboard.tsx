@@ -48,9 +48,9 @@ export default function Dashboard() {
             {f.cash.unconverted.length > 0 && <p className="mt-1 text-xs text-white/60">+ {f.cash.unconverted.map((u) => formatMoney(u.minor, u.currency)).join(', ')} without an exchange rate</p>}
             <p className="mt-2 text-xs text-white/60">Across {f.accounts.filter((a) => !a.archived && a.isLiquid).length} liquid account{f.accounts.length === 1 ? '' : 's'} · cash only, not investments</p>
             <div className="mt-5 grid grid-cols-3 gap-3">
-              <HeroStat label={t('dash.incomeMonth')} value={<Money minor={f.curTotals.incomeMinor} currency={cur} compact />} />
-              <HeroStat label={t('dash.expensesMonth')} value={<Money minor={f.curTotals.spendingMinor} currency={cur} compact />} />
-              <HeroStat label={t('dash.netMovement')} value={<Money minor={f.curTotals.netMinor} currency={cur} compact showSign />} tone={f.curTotals.netMinor >= 0 ? 'up' : 'down'} />
+              <HeroStat label={t('common.income')} value={<Money minor={f.curTotals.incomeMinor} currency={cur} compact />} />
+              <HeroStat label={t('common.expenses')} value={<Money minor={f.curTotals.spendingMinor} currency={cur} compact />} />
+              <HeroStat label={t('common.net')} value={<Money minor={f.curTotals.netMinor} currency={cur} compact showSign />} tone={f.curTotals.netMinor >= 0 ? 'up' : 'down'} />
             </div>
           </div>
           <div className="grid grid-cols-2 gap-3 self-end">

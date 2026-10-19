@@ -27,7 +27,7 @@ export function MoneyInput({ value, onChange, currency, label, error, help, auto
       autoFocus={autoFocus}
       disabled={disabled}
       placeholder={placeholder ?? (exp > 0 ? `0.${'0'.repeat(exp)}` : '0')}
-      prefix={currency}
+      prefix={<span className="font-medium">{currency}</span>}
       value={text}
       className={className}
       onChange={(e) => {

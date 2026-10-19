@@ -53,12 +53,12 @@ export function CategoryDonut({ data, currency, height = 220, inner = 58, outer 
   );
 }
 
-export function TrendArea({ data, dataKey, currency, color = CHART.income, height = 200, xKey = 'month', name = 'Value' }: { data: Record<string, unknown>[]; dataKey: string; currency: string; color?: string; height?: number; xKey?: string; name?: string }) {
+export function TrendArea({ data, dataKey, currency, color = CHART.income, height = 200, xKey = 'month', name = 'Value' }: { data: ReadonlyArray<object>; dataKey: string; currency: string; color?: string; height?: number; xKey?: string; name?: string }) {
   const { locale } = useUI();
   const compact = (v: number) => formatMoney(v, currency, { compact: true, hideSymbol: true, locale });
   return (
     <ResponsiveContainer width="100%" height={height}>
-      <AreaChart data={data} margin={{ left: -8, right: 4, top: 8 }}>
+      <AreaChart data={data as object[]} margin={{ left: -8, right: 4, top: 8 }}>
         <defs>
           <linearGradient id={`grad-${dataKey}`} x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor={color} stopOpacity={0.35} /><stop offset="100%" stopColor={color} stopOpacity={0} /></linearGradient>
         </defs>
@@ -72,13 +72,13 @@ export function TrendArea({ data, dataKey, currency, color = CHART.income, heigh
   );
 }
 
-export function MultiLine({ data, lines, currency, height = 220, xKey = 'label' }: { data: Record<string, unknown>[]; lines: { key: string; name: string; color: string; dashed?: boolean }[]; currency: string; height?: number; xKey?: string }) {
+export function MultiLine({ data, lines, currency, height = 220, xKey = 'label' }: { data: ReadonlyArray<object>; lines: { key: string; name: string; color: string; dashed?: boolean }[]; currency: string; height?: number; xKey?: string }) {
   const { locale } = useUI();
   const dark = useDark();
   const compact = (v: number) => formatMoney(v, currency, { compact: true, hideSymbol: true, locale });
   return (
     <ResponsiveContainer width="100%" height={height}>
-      <LineChart data={data} margin={{ left: -8, right: 4, top: 8 }}>
+      <LineChart data={data as object[]} margin={{ left: -8, right: 4, top: 8 }}>
         <CartesianGrid vertical={false} strokeDasharray="3 3" />
         <XAxis dataKey={xKey} axisLine={false} tickLine={false} />
         <YAxis tickFormatter={compact} axisLine={false} tickLine={false} width={48} />

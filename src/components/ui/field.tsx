@@ -15,7 +15,7 @@ export const inputClass = 'h-11 w-full rounded-xl border border-border-strong bg
 
 export interface FieldProps { label?: ReactNode; hint?: ReactNode; error?: string; help?: ReactNode; className?: string; }
 
-export const Input = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLInputElement> & FieldProps & { prefix?: ReactNode; suffix?: ReactNode }>(function Input({ label, hint, error, help, className, id, prefix, suffix, ...props }, ref) {
+export const Input = forwardRef<HTMLInputElement, Omit<InputHTMLAttributes<HTMLInputElement>, 'prefix'> & FieldProps & { prefix?: ReactNode; suffix?: ReactNode }>(function Input({ label, hint, error, help, className, id, prefix, suffix, ...props }, ref) {
   const auto = useId();
   const inputId = id ?? auto;
   return (

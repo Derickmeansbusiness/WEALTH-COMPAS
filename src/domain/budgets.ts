@@ -79,7 +79,7 @@ export function computeUtilization(
       spentMinor: s,
       remainingMinor: available - s,
       ratio: r,
-      status: r >= 1 ? 'over' : r >= budget.alertThreshold ? 'warning' : 'ok',
+      status: s > available ? 'over' : r >= budget.alertThreshold ? 'warning' : 'ok',
       group: a.group,
     };
   });
@@ -88,8 +88,19 @@ export function computeUtilization(
   for (const [cid, amt] of spent) if (!budgeted.has(cid)) unbudgeted += amt;
   const totalAllocated = categories.reduce((a, c) => a + c.availableMinor, 0);
   const totalSpent = categories.reduce((a, c) => a + c.spentMinor, 0);
-  const allSpent = totalSpent + unbudgeted;
-  const projected = daysElapsed > 0 ? Math.round((allSpent / daysElapsed) * daysTotal) : allSpent;
+  // Projection: only categories with spending spread over 3+ distinct days are extrapolated linearly.
+  // Lump sums (rent, a remittance, a utility bill) are taken as already paid, not multiplied.
+  const daysByCat = new Map<ID, Set<string>>();
+  for (const tx of transactions) {
+    if (tx.deletedAt || tx.status !== 'cleared' || tx.date < period.start || tx.date > period.end) continue;
+    const ids: ID[] = tx.type === 'expense' ? (tx.splits?.length ? tx.splits.map((s) => s.categoryId) : [tx.categoryId ?? 'uncategorised']) : tx.type === 'debt_payment' && ((tx.interestMinor ?? 0) + (tx.feeMinor ?? 0)) > 0 ? [debtInterestCategoryId ?? tx.categoryId ?? 'uncategorised'] : [];
+    for (const id of ids) { if (!daysByCat.has(id)) daysByCat.set(id, new Set()); daysByCat.get(id)!.add(tx.date); }
+  }
+  let projected = 0;
+  for (const [cid, amt] of spent) {
+    const spread = (daysByCat.get(cid)?.size ?? 0) >= 3 && daysElapsed > 0;
+    projected += spread ? Math.round((amt / daysElapsed) * daysTotal) : amt;
+  }
   return {
     period,
     categories,

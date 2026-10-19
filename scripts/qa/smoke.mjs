@@ -1,0 +1,31 @@
+import { chromium } from '@playwright/test';
+const base = process.argv[2] || 'http://localhost:5173';
+const shots = process.argv[3] || '/tmp/claude-0/-home-user/ef9234a1-a6e9-547d-b6d6-01037b887dd9/scratchpad';
+const browser = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium-1194/chrome-linux/chrome' });
+const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 });
+const page = await ctx.newPage();
+const errors = [];
+page.on('pageerror', (e) => errors.push('pageerror: ' + e.message));
+page.on('console', (m) => { if (m.type() === 'error') errors.push('console: ' + m.text()); });
+await page.goto(base + '/welcome', { waitUntil: 'networkidle' });
+await page.screenshot({ path: `${shots}/01-landing.png`, fullPage: true });
+await page.getByRole('button', { name: /Explore Demo/i }).click();
+await page.waitForURL(base + '/', { timeout: 20000 });
+await page.waitForSelector('text=Good', { timeout: 20000 });
+await page.waitForTimeout(2500);
+await page.screenshot({ path: `${shots}/02-dashboard-mobile.png`, fullPage: true });
+// quick add
+await page.getByRole('button', { name: /^Add$/ }).click();
+await page.waitForTimeout(600);
+await page.screenshot({ path: `${shots}/03-quickadd.png` });
+await page.keyboard.press('Escape');
+// desktop
+const d = await browser.newContext({ viewport: { width: 1366, height: 900 } });
+const dp = await d.newPage();
+dp.on('pageerror', (e) => errors.push('desktop pageerror: ' + e.message));
+await dp.goto(base + '/', { waitUntil: 'networkidle' });
+await dp.waitForTimeout(2500);
+await dp.screenshot({ path: `${shots}/04-dashboard-desktop.png`, fullPage: true });
+console.log('bodytext sample:', (await dp.locator('main').innerText()).slice(0, 1200));
+console.log('ERRORS:', errors.length ? errors : 'none');
+await browser.close();

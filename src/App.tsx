@@ -7,6 +7,7 @@ import { applyTheme, useUI } from '@/store/ui';
 import { runRecurringRules } from '@/features/transactions/recurringRunner';
 import { PwaUpdatePrompt } from './app/PwaUpdatePrompt';
 import { LogoMark } from './app/layout/Logo';
+import { SyncBoot } from '@/sync/SyncBoot';
 
 export default function App() {
   const [ready, setReady] = useState(false);
@@ -32,6 +33,7 @@ export default function App() {
       <AppRouter />
       <Toaster />
       <PwaUpdatePrompt />
+      <SyncBoot />
     </ErrorBoundary>
   );
 }

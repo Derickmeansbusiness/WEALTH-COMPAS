@@ -55,7 +55,7 @@ export async function seedDemo(dbInstance?: WealthCompassDB): Promise<void> {
   monthsList.forEach((m, idx) => {
     const d = (day: number) => toISODate(addDays(m, Math.min(day, 27) - 1));
     const isCurrent = idx === 5;
-    const salaryDay = 25;
+    const salaryDay = 1; // paid at the start of the month so the current month always shows a complete picture
     // Salary: previous months received; current month received if day passed else expected
     const salaryReceived = !isCurrent || now.getDate() >= salaryDay;
     transactions.push(tx({ type: 'income', amountMinor: 650000, date: d(salaryDay), categoryId: cat('salary'), merchant: 'Employer payroll (WPS)', status: salaryReceived ? 'cleared' : 'expected' }));
@@ -76,7 +76,7 @@ export async function seedDemo(dbInstance?: WealthCompassDB): Promise<void> {
     transactions.push(tx({ type: 'expense', amountMinor: vary(6000, 0.5), date: d(19), categoryId: cat('transport'), merchant: 'Careem' }));
     // Remittance to family (NGN)
     const sendMinor = 100000; const feeMinor = 2500; const rate = 420 + idx * 3;
-    transactions.push(tx({ type: 'expense', amountMinor: sendMinor + feeMinor, date: d(26), categoryId: cat('remittances'), merchant: 'Mum (Lagos)', remittance: { destinationCurrency: 'NGN', destinationAmountMinor: sendMinor * rate, feeMinor, recipient: 'Mum (Lagos)', country: 'Nigeria', purpose: 'family_support' } }));
+    transactions.push(tx({ type: 'expense', amountMinor: sendMinor + feeMinor, date: d(4), categoryId: cat('remittances'), merchant: 'Mum (Lagos)', remittance: { destinationCurrency: 'NGN', destinationAmountMinor: sendMinor * rate, feeMinor, recipient: 'Mum (Lagos)', country: 'Nigeria', purpose: 'family_support' } }));
     // Subscriptions
     transactions.push(tx({ type: 'expense', amountMinor: 3900, date: d(6), categoryId: cat('subscriptions'), merchant: 'Streaming' }));
     transactions.push(tx({ type: 'expense', amountMinor: 1900, date: d(6), categoryId: cat('subscriptions'), merchant: 'Cloud storage' }));
@@ -95,16 +95,16 @@ export async function seedDemo(dbInstance?: WealthCompassDB): Promise<void> {
     transactions.push(tx({ type: 'debt_payment', amountMinor: 25000, date: d(27), liabilityId: familyDebt.id, principalMinor: 25000, interestMinor: 0, feeMinor: 0, merchant: 'Repayment to cousin' }));
     // Savings: transfer to savings account + goal earmarks (only if salary received)
     if (salaryReceived) {
-      const t1 = tx({ type: 'transfer', amountMinor: 50000, date: d(26), toAccountId: savings.id, description: 'Savings: Emergency fund', goalId: emergency.id });
+      const t1 = tx({ type: 'transfer', amountMinor: 50000, date: d(2), toAccountId: savings.id, description: 'Savings: Emergency fund', goalId: emergency.id });
       transactions.push(t1);
-      contributions.push({ id: newId(), goalId: emergency.id, amountMinor: 50000, date: d(26), transactionId: t1.id, ...base });
+      contributions.push({ id: newId(), goalId: emergency.id, amountMinor: 50000, date: d(2), transactionId: t1.id, ...base });
       if (idx >= 2) {
-        const t2 = tx({ type: 'transfer', amountMinor: 30000, date: d(26), toAccountId: savings.id, description: 'Savings: Nursing diploma', goalId: education.id });
+        const t2 = tx({ type: 'transfer', amountMinor: 30000, date: d(2), toAccountId: savings.id, description: 'Savings: Nursing diploma', goalId: education.id });
         transactions.push(t2);
-        contributions.push({ id: newId(), goalId: education.id, amountMinor: 30000, date: d(26), transactionId: t2.id, ...base });
+        contributions.push({ id: newId(), goalId: education.id, amountMinor: 30000, date: d(2), transactionId: t2.id, ...base });
       }
       // Investment plan: AED 300/month into index fund
-      transactions.push(tx({ type: 'investment_buy', amountMinor: 30000, date: d(27), investmentId: etf.id, quantity: Math.round((30000 / (3700 + idx * 45)) * 1000) / 1000, feeMinor: 0, merchant: 'Monthly plan purchase' }));
+      transactions.push(tx({ type: 'investment_buy', amountMinor: 30000, date: d(3), investmentId: etf.id, quantity: Math.round((30000 / (3700 + idx * 45)) * 1000) / 1000, feeMinor: 0, merchant: 'Monthly plan purchase' }));
     }
     // ETF valuation at month end (manual, from the provider statement)
     const unitsSoFar = transactions.filter((t) => t.investmentId === etf.id && t.type === 'investment_buy').reduce((a, t) => a + (t.quantity ?? 0), 0);
