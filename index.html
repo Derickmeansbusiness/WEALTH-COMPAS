@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#101D30" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#F8F9F7" media="(prefers-color-scheme: light)" />
+    <meta name="description" content="Wealth Compass — Track Today. Build Tomorrow. Understand your money, make better decisions, build lasting wealth. Works offline." />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Wealth Compass" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/icons/icon-192.png" />
+    <title>Wealth Compass — Track Today. Build Tomorrow.</title>
+    <script>
+      // Apply the stored theme before paint to avoid a flash.
+      try {
+        var t = localStorage.getItem('wc:theme');
+        var dark = t === 'dark' || (t !== 'light' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+        if (dark) document.documentElement.classList.add('dark');
+      } catch (e) {}
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
