@@ -106,9 +106,10 @@ export async function seedDemo(dbInstance?: WealthCompassDB): Promise<void> {
       // Investment plan: AED 300/month into index fund
       transactions.push(tx({ type: 'investment_buy', amountMinor: 30000, date: d(3), investmentId: etf.id, quantity: Math.round((30000 / (3700 + idx * 45)) * 1000) / 1000, feeMinor: 0, merchant: 'Monthly plan purchase' }));
     }
-    // ETF valuation at month end (manual, from the provider statement)
+    // ETF valuation at month end (manual, from the provider statement); the current month gets a mid-month valuation so the demo is never dated in the future
+    if (isCurrent && now.getDate() < 28) { const u = transactions.filter((t) => t.investmentId === etf.id && t.type === 'investment_buy').reduce((a, t) => a + (t.quantity ?? 0), 0); if (u > 0) valuations.push({ id: newId(), investmentId: etf.id, date: toISODate(addDays(now, -3)), valueMinor: Math.round(u * (3700 + idx * 45 + 20)), source: 'manual', note: 'From provider statement', ...base }); }
     const unitsSoFar = transactions.filter((t) => t.investmentId === etf.id && t.type === 'investment_buy').reduce((a, t) => a + (t.quantity ?? 0), 0);
-    if (unitsSoFar > 0) valuations.push({ id: newId(), investmentId: etf.id, date: d(28), valueMinor: Math.round(unitsSoFar * (3700 + idx * 45 + (idx === 5 ? 20 : 0))), source: 'manual', note: 'From provider statement', ...base });
+    if (unitsSoFar > 0 && (!isCurrent || now.getDate() >= 28)) valuations.push({ id: newId(), investmentId: etf.id, date: d(28), valueMinor: Math.round(unitsSoFar * (3700 + idx * 45 + (idx === 5 ? 20 : 0))), source: 'manual', note: 'From provider statement', ...base });
     // Project expenses
     if (idx === 3) transactions.push(tx({ type: 'expense', amountMinor: 180000, date: d(11), categoryId: cat('business'), merchant: 'Commercial blender & containers', projectId: project.id }));
     if (idx === 4) transactions.push(tx({ type: 'expense', amountMinor: 42000, date: d(4), categoryId: cat('business'), merchant: 'Packaging & labels', projectId: project.id }));

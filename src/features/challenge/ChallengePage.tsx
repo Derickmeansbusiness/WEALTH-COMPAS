@@ -18,7 +18,7 @@ export default function ChallengePage() {
   const reduce = useReducedMotion();
   const done = useLiveQuery(() => db.challengeProgress.toArray(), []);
   const learning = useLiveQuery(() => db.learningProgress.toArray(), []);
-  const startMeta = useLiveQuery(() => db.syncMeta.get(START_KEY), []);
+  const startMeta = useLiveQuery(async () => (await db.syncMeta.get(START_KEY)) ?? null, []);
   const [confirmRestart, setConfirmRestart] = useState(false);
   const lastCount = useRef<number | null>(null);
 

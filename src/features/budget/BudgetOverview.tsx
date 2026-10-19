@@ -56,7 +56,7 @@ export function BudgetOverview({ budget, transactions, categories, locale, debtI
             <TrendingUp className={cn('mt-0.5 h-4 w-4 shrink-0', pace > 1 ? 'text-rose' : 'text-emerald')} />
             <p>
               <strong>{pace > 1 ? 'Over pace.' : 'On pace.'}</strong> At the current rate you would spend about <Money minor={u.projectedPeriodSpendingMinor} currency={cur} /> by {formatDate(u.period.end, locale, { day: 'numeric', month: 'short' })}{pace > 1 ? <>, about <Money minor={u.projectedPeriodSpendingMinor - u.totalAllocatedMinor} currency={cur} /> above plan. Slowing the top category for the rest of the period closes most of that gap.</> : <>, leaving roughly <Money minor={Math.max(0, u.totalAllocatedMinor - u.projectedPeriodSpendingMinor)} currency={cur} /> unspent.</>}
-              <span className="block text-xs text-fg-muted">Estimate = spending so far ÷ {u.daysElapsed} days × {u.daysTotal} days. Big one-off bills early in the period make it look worse than it is.</span>
+              <span className="block text-xs text-fg-muted">Estimate: categories with spending on 3 or more days are extrapolated over the full period; one-off bills such as rent are counted once, not multiplied.</span>
             </p>
           </div>
         )}
